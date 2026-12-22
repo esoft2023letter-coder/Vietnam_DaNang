@@ -127,12 +127,6 @@ body:not(.locked) #gate{display:none}
       <label class="field"><span>메모</span><textarea class="in" data-k="memo" placeholder="예약 내용, 가고 싶은 식당 등"></textarea></label>
       <p class="note">입력하면 바로 저장되고 모두에게 보입니다. 여권번호나 카드번호는 적지 마세요.</p>
     </div>
-    <div class="card pad">
-      <h2>함께 쓰기</h2>
-      <p class="note">준비물, 여행 정보, 일정, 예산을 가족 모두가 함께 보고 고쳐요. 주소와 비밀번호를 알려 주세요.</p>
-      <input class="in" id="shareurl" aria-label="사이트 주소" readonly style="margin-top:12px">
-      <div class="row" style="margin-top:8px"><button class="btn" data-a="copy">주소 복사</button><button class="btn ghost" data-a="send" id="send">주소 보내기</button></div>
-    </div>
     <form class="card pad" data-f="pass">
       <h2>비밀번호 바꾸기</h2>
       <div class="two">
@@ -296,8 +290,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'undo':{const u=undo;$('#toast').hidden=true;if(u)u();break}
     case'save':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='danang-trip-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break}
     case'load':$('#file').click();break;
-    case'copy':{const x=$('#shareurl');try{await navigator.clipboard.writeText(x.value);toast('링크를 복사했어요')}catch(_){x.select();toast('위 링크를 길게 눌러 복사하세요')}break}
-    case'send':navigator.share({title:S.trip.title||'다낭 여행 준비',url:$('#shareurl').value}).catch(()=>{});break;
     case'accept':{const old=clean(JSON.parse(J(S)));merge(S,incoming);save();all();toast('함께 쓰는 목록에 합쳤어요',()=>{S=old;save();all()})}/* falls through */
     case'reject':$('#incoming').hidden=true;incoming=null;store.set('danang-moved',1);history.replaceState(null,'',location.pathname);break;
   }});
@@ -395,7 +387,6 @@ setInterval(()=>{if(!document.hidden&&Date.now()-active<6e5)sync()},5000);
 
 addEventListener('hashchange',()=>{checked=false;sync()});
 {const c=store.get(KEY+':'+MAIN),st=c&&clean(c.S);if(st&&c.base&&Number.isFinite(c.rev)){S=st;base=c.base;rev=c.rev}}
-$('#shareurl').value=location.origin+location.pathname;$('#send').hidden=!navigator.share;
 setLive('불러오는 중');all();tab('list');
 if(token)unlock(token);else{lock('login');call({id:MAIN,rev:-1}).catch(e=>{if(e.status===401)lock(e.kind)})}
 </script>
