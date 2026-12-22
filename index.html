@@ -56,6 +56,7 @@ textarea.in{min-height:72px;resize:vertical;display:block}
 .field{display:block;margin-top:9px}
 .field>span,.lab{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.two.when{grid-template-columns:2fr 3fr}
 .note{color:var(--mute);font-size:12px;margin:5px 0 0}
 .empty{padding:16px;border-top:1px solid var(--line);color:var(--mute)}
 .day{padding:6px 12px 0;font-weight:700;border-top:1px solid var(--line)}
@@ -147,7 +148,7 @@ body:not(.locked) #gate{display:none}
   <section id="t-plan" hidden>
     <form class="card pad" data-f="plan">
       <h2>일정 추가</h2>
-      <div class="two">
+      <div class="two when">
         <label class="field"><span>날짜</span><input class="in" type="date" name="date" required></label>
         <label class="field"><span>시간</span><input class="in" type="time" name="time"></label>
       </div>
