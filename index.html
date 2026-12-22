@@ -74,10 +74,14 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
 .bar{position:fixed;left:16px;right:16px;bottom:calc(58px + env(safe-area-inset-bottom));max-width:688px;margin:auto;background:var(--sea2);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:9}
 .bar span{flex:1}
 .bar button{background:none;border:0;color:var(--dragon);font-weight:700;min-height:44px;padding:0 10px}
+body.locked main.app,body.locked nav,body.locked .bridge,body.locked #pct,body.locked .sub{display:none}
+body:not(.locked) #gate{display:none}
+#gate{max-width:360px;padding-top:24px}
+.err{color:var(--bad);font-size:12px;margin:6px 0 0;min-height:16px}
 #incoming{border:2px solid var(--dragon)}
 </style>
 </head>
-<body>
+<body class="locked">
 <header><div class="wrap">
   <div class="hrow"><h1 id="title">다낭 여행 준비</h1><b id="pct"></b></div>
   <div class="hrow sub"><span id="sub"></span><span id="live" role="status"></span></div>
@@ -88,7 +92,14 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
   </svg>
 </div></header>
 
-<main class="wrap">
+<main class="wrap" id="gate"><form class="card pad" data-f="gate">
+  <h2 id="gt">가족 비밀번호</h2>
+  <p class="note" id="gn">비밀번호를 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</p>
+  <label class="field"><span>비밀번호</span><input class="in" type="password" name="t" autocomplete="current-password" required minlength="4" maxlength="40"></label>
+  <p class="err" id="ge" role="alert"></p>
+  <button class="btn" id="gb">들어가기</button>
+</form></main>
+<main class="wrap app">
   <section class="card pad" id="incoming" hidden>
     <h2>이 기기에 따로 저장된 내용이 있어요</h2>
     <p class="note" id="incount"></p>
@@ -118,10 +129,19 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
     </div>
     <div class="card pad">
       <h2>함께 쓰기</h2>
-      <p class="note">이 주소를 여는 사람은 모두 같은 목록을 보고 고칠 수 있어요. 일행에게만 알려 주세요.</p>
+      <p class="note">준비물, 여행 정보, 일정, 예산을 가족 모두가 함께 보고 고쳐요. 주소와 비밀번호를 알려 주세요.</p>
       <input class="in" id="shareurl" aria-label="사이트 주소" readonly style="margin-top:12px">
       <div class="row" style="margin-top:8px"><button class="btn" data-a="copy">주소 복사</button><button class="btn ghost" data-a="send" id="send">주소 보내기</button></div>
     </div>
+    <form class="card pad" data-f="pass">
+      <h2>비밀번호 바꾸기</h2>
+      <div class="two">
+        <label class="field"><span>지금 비밀번호</span><input class="in" type="password" name="t" autocomplete="current-password" required></label>
+        <label class="field"><span>새 비밀번호 (4자리 이상)</span><input class="in" type="password" name="next" autocomplete="new-password" required minlength="4" maxlength="40"></label>
+      </div>
+      <p class="note">바꾸면 다른 기기에서는 새 비밀번호를 다시 넣어야 해요.</p>
+      <button class="btn ghost" style="margin-top:8px">바꾸기</button>
+    </form>
     <div class="card pad">
       <h2>백업</h2>
       <p class="note">지금 내용을 파일로 저장하거나, 저장한 파일로 되돌립니다. 되돌리면 모두의 목록이 바뀌어요.</p>
@@ -255,6 +275,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.trip[k]=e.target.value;save();head()}if(e.target.id==='rate'){S.rate=e.target.value;save();costs()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),t=(v.t||'').trim();if(!t)return;
   switch(f.dataset.f){
+    case'gate':enterPass(f,v.t);break;
+    case'pass':changePass(f,v);break;
     case'item':{const id=f.closest('[data-c]').dataset.c;S.cats.find(c=>c.id===id).items.push({id:uid(),t,n:'',d:false});save();f.reset();list();head();$(`[data-c="${id}"] .add input`).focus();break}
     case'cat':S.cats.push({id:uid(),name:t,items:[]});save();list();f.reset();break;
     case'edit':{const[,i]=find(f.dataset.i);editing=null;if(i){i.t=t;i.n=v.n.trim();save()}else toast('일행이 이 항목을 삭제했어요.');list();break}
@@ -280,6 +302,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'reject':$('#incoming').hidden=true;incoming=null;store.set('danang-moved',1);history.replaceState(null,'',location.pathname);break;
   }});
 
+// ---- 가족 비밀번호 ----
+let token=store.get('danang-token'),locked=true,setupMode=false;
+function lock(kind){locked=true;token=null;store.del('danang-token');setupMode=kind==='setup';document.body.classList.add('locked');
+  $('#gt').textContent=setupMode?'가족 비밀번호 정하기':'가족 비밀번호';
+  $('#gn').textContent=setupMode?'가족이 함께 쓸 비밀번호를 정해 주세요. 처음 한 번만 정하면 됩니다.':'비밀번호를 한 번 넣으면 이 기기에서는 다시 묻지 않아요.';
+  $('#gb').textContent=setupMode?'정하고 시작하기':'들어가기'}
+function unlock(t){token=t;store.set('danang-token',t);locked=false;document.body.classList.remove('locked');sync()}
+const passErr=e=>({403:'비밀번호가 맞지 않아요.',429:'너무 여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.',400:'비밀번호는 4자리 이상이어야 해요.'})[e.status]||'연결하지 못했어요. 다시 눌러 주세요.';
+async function enterPass(f,pass){$('#ge').textContent='';$('#gb').disabled=true;
+  try{const d=await call({action:setupMode?'setup':'login',pass});f.reset();unlock(d.token)}
+  catch(e){if(e.status===409||e.kind==='setup')lock(e.kind);$('#ge').textContent=e.status===409?'비밀번호가 이미 정해져 있어요. 그 비밀번호를 넣어 주세요.':passErr(e)}
+  $('#gb').disabled=false}
+async function changePass(f,v){try{const d=await call({action:'change',pass:v.t,next:v.next});f.reset();token=d.token;store.set('danang-token',token);toast('비밀번호를 바꿨어요. 가족에게 알려 주세요.')}catch(e){if(e.status===401)lock(e.kind);else toast(passErr(e))}}
+
 // ---- 함께 쓰기: 바뀐 항목만 서버에 보내고, 일행이 바꾼 항목을 받아 합친다 ----
 let pushT,busy=false,again=false,stale=false,active=Date.now();
 const ROOM=/^[A-Za-z0-9_-]{22}$/, J=JSON.stringify;
@@ -304,14 +340,14 @@ function unflatten(m){
 }
 function diff(a,b){const set={},del=[];for(const k in b)if(a[k]!==b[k])set[k]=b[k];for(const k in a)if(!(k in b))del.push(k);return[set,del,Object.keys(set).length+del.length]}
 async function call(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-  try{const r=await fetch('/api/trip',{method:'POST',headers:{'content-type':'application/json'},body:J(body),signal:c.signal});if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
+  try{const r=await fetch('/api/trip',{method:'POST',headers:{'content-type':'application/json'},body:J({token,...body}),signal:c.signal});if(!r.ok)throw Object.assign(new Error('http'),{status:r.status,kind:(await r.json().catch(()=>({}))).error});return await r.json()}finally{clearTimeout(t)}}
 function setLive(t){$('#live').textContent=t.length>4?t:'함께 쓰는 중 · '+t}
 const typing=()=>editing||(document.activeElement?.closest('#cats')&&document.activeElement.type==='text'&&document.activeElement.value);
 function refresh(){head();if(typing())stale=true;else list();plans();costs();
   document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=S.trip[e.dataset.k]||''});if($('#rate')!==document.activeElement)$('#rate').value=S.rate}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing())list()},400));
 async function sync(){
-  if(busy){again=true;return}
+  if(locked)return;if(busy){again=true;return}
   busy=true;clearTimeout(pushT);const id=room,cur=flatten(S),[set,del]=diff(base,cur);
   try{
     const d=await call({id,rev,set,del});
@@ -322,7 +358,8 @@ async function sync(){
     }
     keep();setLive(diff(base,flatten(S))[2]?'저장 중':'저장됨');if(!checked){checked=true;legacy()}
   }catch(e){
-    if(e.status===404){again=true;await call({id,rev:-1,set:flatten(fresh()),del:[],create:true}).catch(()=>{again=false;setLive('오프라인, 기기에 보관 중')})}
+    if(e.status===401)lock(e.kind);
+    else if(e.status===404){again=true;await call({id,rev:-1,set:flatten(fresh()),del:[],create:true}).catch(()=>{again=false;setLive('오프라인, 기기에 보관 중')})}
     else if(e.status===413)setLive('항목이 너무 많아 저장 안 됨');
     else setLive('오프라인, 기기에 보관 중');
   }finally{busy=false;if(again){again=false;clearTimeout(pushT);pushT=setTimeout(sync,300)}}
@@ -359,7 +396,8 @@ setInterval(()=>{if(!document.hidden&&Date.now()-active<6e5)sync()},5000);
 addEventListener('hashchange',()=>{checked=false;sync()});
 {const c=store.get(KEY+':'+MAIN),st=c&&clean(c.S);if(st&&c.base&&Number.isFinite(c.rev)){S=st;base=c.base;rev=c.rev}}
 $('#shareurl').value=location.origin+location.pathname;$('#send').hidden=!navigator.share;
-setLive('불러오는 중');all();tab('list');sync();
+setLive('불러오는 중');all();tab('list');
+if(token)unlock(token);else{lock('login');call({id:MAIN,rev:-1}).catch(e=>{if(e.status===401)lock(e.kind)})}
 </script>
 </body>
 </html>
