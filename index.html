@@ -73,6 +73,7 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
 .bar{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:688px;margin:auto;background:var(--sea2);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:9}
 .bar span{flex:1}
 .bar button{background:none;border:0;color:var(--dragon);font-weight:700;min-height:44px;padding:0 10px}
+.live{display:inline-block;margin:10px 0 0;padding:3px 10px;border-radius:99px;background:#ffffff1f;font-size:14px;font-weight:600}
 #incoming{border:2px solid var(--dragon)}
 </style>
 </head>
@@ -80,6 +81,7 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
 <header><div class="wrap">
   <h1 id="title">다낭 여행 준비</h1>
   <p class="sub" id="sub"></p>
+  <span class="live" id="live" role="status" hidden></span>
   <div class="stat"><b id="pct"></b><span id="left"></span></div>
   <svg class="bridge" viewBox="0 0 720 96" aria-hidden="true">
     <path d="M0 78H720" stroke="#2b6b7e" stroke-width="5"/>
@@ -118,10 +120,21 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
       <p class="note">입력하면 바로 저장됩니다. 여권번호나 카드번호는 적지 마세요.</p>
     </div>
     <div class="card pad">
-      <h2>공유와 백업</h2>
-      <p class="note">내용은 지금 쓰는 기기의 브라우저에만 저장됩니다. 다른 기기나 일행에게는 공유 링크로 보내세요. 링크에는 만든 시점의 내용이 담기고, 이후 수정은 자동으로 반영되지 않습니다.</p>
-      <div class="row" style="margin-top:12px"><button class="btn" data-a="share">공유 링크 만들기</button><button class="btn ghost" data-a="save">백업 저장</button><button class="btn ghost" data-a="load">백업 불러오기</button></div>
-      <input class="in" id="shareurl" aria-label="공유 링크" readonly hidden style="margin-top:12px">
+      <h2>함께 쓰기</h2>
+      <div id="solo">
+        <p class="note">지금은 이 기기에만 저장됩니다. 함께 쓰기를 시작하면 데이터베이스에 저장되고, 링크를 받은 사람과 같은 목록을 함께 고칠 수 있어요.</p>
+        <button class="btn" data-a="start" style="margin-top:12px">함께 쓰기 시작</button>
+      </div>
+      <div id="shared" hidden>
+        <p class="note">이 링크를 아는 사람은 누구나 보고 고칠 수 있어요. 일행에게만 보내세요.</p>
+        <input class="in" id="shareurl" aria-label="함께 쓰기 링크" readonly style="margin-top:12px">
+        <div class="row" style="margin-top:8px"><button class="btn" data-a="copy">링크 복사</button><button class="btn ghost" data-a="send" id="send">링크 보내기</button><button class="link" data-a="leave">이 기기에서 나가기</button></div>
+      </div>
+    </div>
+    <div class="card pad">
+      <h2>백업</h2>
+      <p class="note">지금 내용을 파일로 저장하거나, 저장한 파일로 되돌립니다.</p>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" data-a="save">백업 저장</button><button class="btn ghost" data-a="load">백업 불러오기</button></div>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
   </section>
@@ -180,19 +193,23 @@ const SEED=[
 ];
 const fresh=()=>({v:1,trip:{},rate:'',hide:false,plan:[],cost:[],cats:SEED.map(([name,l])=>({id:uid(),name,items:l.map(([t,n])=>({id:uid(),t,n:n||'',d:false}))}))});
 // 저장된 값이나 공유 링크를 안전한 형태로 정리
+const TK=['title','start','end','people','out','back','hotel','memo'];
 function clean(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.cats))return null;
   const s=x=>typeof x==='string'||typeof x==='number'?String(x).slice(0,2000):'', a=x=>Array.isArray(x)?x.filter(i=>i&&typeof i==='object'):[];
-  const trip={};for(const k of ['title','start','end','people','out','back','hotel','memo'])trip[k]=s(o.trip?.[k]);
+  const id=x=>/^[a-z0-9]{1,20}$/.test(x)?x:uid(),ord=x=>Number.isFinite(x)?x:undefined;
+  const trip={};for(const k of TK)trip[k]=s(o.trip?.[k]);
   return{v:1,trip,rate:s(o.rate),hide:!!o.hide,
-    cats:a(o.cats).map(c=>({id:uid(),name:s(c.name),items:a(c.items).map(i=>({id:uid(),t:s(i.t),n:s(i.n),d:!!i.d}))})),
-    plan:a(o.plan).map(p=>({id:uid(),date:s(p.date),time:s(p.time),t:s(p.t),n:s(p.n)})),
-    cost:a(o.cost).map(c=>({id:uid(),t:s(c.t),amt:Number(c.amt)||0,cur:c.cur==='VND'?'VND':'KRW'}))};
+    cats:a(o.cats).map(c=>({id:id(c.id),o:ord(c.o),name:s(c.name),items:a(c.items).map(i=>({id:id(i.id),o:ord(i.o),t:s(i.t),n:s(i.n),d:!!i.d}))})),
+    plan:a(o.plan).map(p=>({id:id(p.id),o:ord(p.o),date:s(p.date),time:s(p.time),t:s(p.t),n:s(p.n)})),
+    cost:a(o.cost).map(c=>({id:id(c.id),o:ord(c.o),t:s(c.t),amt:Number(c.amt)||0,cur:c.cur==='VND'?'VND':'KRW'}))};
 }
-let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-S=S||fresh();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const local=()=>clean(store.get(KEY))||fresh();
+let S=local(),room=null,base={},rev=-1;
 let editing=null,undo=null,timer,incoming=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('이 브라우저에서는 저장할 수 없어요. 백업을 저장해 두세요.')}}
+function keep(){return room?store.set(KEY+':'+room,{S,base,rev}):store.set(KEY,S)}
+function save(){const ok=keep();if(room){setLive('저장 중');clearTimeout(pushT);pushT=setTimeout(sync,500)}else if(!ok)toast('이 브라우저에서는 저장할 수 없어요. 백업을 저장해 두세요.')}
 function toast(m,u){undo=u||null;$('#toast span').textContent=m;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,u?6000:3500)}
 const dstr=d=>{const[y,m,x]=d.split('-').map(Number);const t=new Date(y,m-1,x);return isNaN(t)?'날짜 없음':`${m}월 ${x}일 (${'일월화수목금토'[t.getDay()]})`};
 function head(){
@@ -209,11 +226,14 @@ function head(){
 }
 function list(){
   $('#hide').textContent=S.hide?'전체 보기':'완료 항목 숨기기';
+  stale=false;const drafts={},at=document.activeElement?.closest('#cats .add')?.closest('[data-c]').dataset.c;document.querySelectorAll('#cats .add input').forEach(e=>{if(e.value)drafts[e.closest('[data-c]').dataset.c]=e.value});
   $('#cats').innerHTML=S.cats.map(c=>{const d=c.items.filter(i=>i.d).length,v=c.items.filter(i=>!S.hide||!i.d);
     return `<div class="card" data-c="${c.id}"><div class="head"><h2>${esc(c.name)}</h2><span class="count">${d}/${c.items.length}</span><button class="link" data-a="delcat" aria-label="${esc(c.name)} 분류 삭제">삭제</button></div><ul>${v.map(i=>editing===i.id?
     `<li><form class="edit" data-f="edit" data-i="${i.id}"><input class="in" name="t" aria-label="항목 이름" value="${esc(i.t)}" required><input class="in" name="n" aria-label="메모" placeholder="메모" value="${esc(i.n)}"><div class="row"><button class="btn">저장</button><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="link bad" data-a="del">삭제</button></div></form></li>`:
     `<li class="item ${i.d?'done':''}" data-i="${i.id}"><label><input type="checkbox" ${i.d?'checked':''}><span><span class="nm">${esc(i.t)}</span>${i.n?`<small>${esc(i.n)}</small>`:''}</span></label><button class="link" data-a="edit" aria-label="${esc(i.t)} 수정">수정</button></li>`).join('')}</ul>
     <form class="add" data-f="item"><input class="in" name="t" aria-label="${esc(c.name)}에 추가할 항목" placeholder="항목 추가" required><button class="btn ghost">추가</button></form></div>`}).join('');
+  for(const c in drafts){const e=$(`[data-c="${c}"] .add input`);if(e)e.value=drafts[c]}
+  if(at)$(`[data-c="${at}"] .add input`)?.focus({preventScroll:true})
 }
 function plans(){
   const p=[...S.plan].sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));let last;
@@ -230,23 +250,22 @@ function costs(){
 }
 function all(){head();list();plans();costs();document.querySelectorAll('[data-k]').forEach(e=>e.value=S.trip[e.dataset.k]||'');$('#rate').value=S.rate}
 function tab(n){for(const x of ['list','info','plan','cost'])$('#t-'+x).hidden=x!==n;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));if(n==='plan'&&!$('[name=date]').value)$('[name=date]').value=S.trip.start||'';scrollTo(0,0)}
-function removeFrom(arr,id,label,re){const i=arr.findIndex(x=>x.id===id);if(i<0)return;const[x]=arr.splice(i,1);save();re();head();toast(`'${label(x)}' 삭제됨`,()=>{arr.splice(i,0,x);save();re();head()})}
+function removeFrom(get,id,label,re){const arr=get()||[],i=arr.findIndex(x=>x.id===id);if(i<0)return;flatten(S);const[x]=arr.splice(i,1);save();re();head();toast(`'${label(x)}' 삭제됨`,()=>{const to=get();if(!to)return toast('분류가 없어져서 되돌릴 수 없어요.');to.splice(i,0,x);save();re();head()})}
 const find=id=>{for(const c of S.cats){const i=c.items.find(x=>x.id===id);if(i)return[c,i]}return[]};
-const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 function replaceAll(n,m){const old=S;S=n;editing=null;save();all();toast(m,()=>{S=old;save();all()})}
 
 document.addEventListener('change',e=>{
-  if(e.target.type==='checkbox'){const id=e.target.closest('[data-i]').dataset.i,[c,i]=find(id);i.d=e.target.checked;save();head();
+  if(e.target.type==='checkbox'){const id=e.target.closest('[data-i]').dataset.i,[c,i]=find(id);if(!i)return list();i.d=e.target.checked;save();head();
     if(S.hide)list();else{const li=e.target.closest('li');li.classList.toggle('done',i.d);li.closest('[data-c]').querySelector('.count').textContent=c.items.filter(x=>x.d).length+'/'+c.items.length}}
   if(e.target.id==='file'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const n=clean(JSON.parse(t));if(!n)throw 0;replaceAll(n,'백업을 불러왔어요')}).catch(()=>toast('이 페이지에서 저장한 백업 파일이 아니에요.'));e.target.value=''}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.trip[k]=e.target.value;save();head()}if(e.target.id==='rate'){S.rate=e.target.value;save();costs()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),t=(v.t||'').trim();if(!t)return;
   switch(f.dataset.f){
-    case'item':{const id=f.closest('[data-c]').dataset.c;S.cats.find(c=>c.id===id).items.push({id:uid(),t,n:'',d:false});save();list();head();$(`[data-c="${id}"] .add input`).focus();break}
+    case'item':{const id=f.closest('[data-c]').dataset.c;S.cats.find(c=>c.id===id).items.push({id:uid(),t,n:'',d:false});save();f.reset();list();head();$(`[data-c="${id}"] .add input`).focus();break}
     case'cat':S.cats.push({id:uid(),name:t,items:[]});save();list();f.reset();break;
-    case'edit':{const[,i]=find(f.dataset.i);i.t=t;i.n=v.n.trim();editing=null;save();list();break}
+    case'edit':{const[,i]=find(f.dataset.i);editing=null;if(i){i.t=t;i.n=v.n.trim();save()}else toast('일행이 이 항목을 삭제했어요.');list();break}
     case'plan':S.plan.push({id:uid(),date:v.date,time:v.time,t,n:v.n.trim()});save();plans();f.t.value=f.n.value=f.time.value='';toast('일정을 추가했어요');break;
     case'cost':{const amt=Number(v.amt.replace(/[,\s원동]/g,''));if(!(amt>0))return toast('금액은 숫자로 입력해 주세요.');S.cost.push({id:uid(),t,amt,cur:v.cur});save();costs();f.t.value=f.amt.value='';toast('비용을 추가했어요');break}
   }});
@@ -256,20 +275,95 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'hide':S.hide=!S.hide;save();list();break;
     case'edit':editing=id;list();$('.edit input').focus();break;
     case'cancel':editing=null;list();break;
-    case'del':editing=null;removeFrom(find(id)[0].items,id,x=>x.t,list);break;
-    case'delcat':removeFrom(S.cats,b.closest('[data-c]').dataset.c,x=>x.name,list);break;
-    case'delplan':removeFrom(S.plan,id,x=>x.t,plans);break;
-    case'delcost':removeFrom(S.cost,id,x=>x.t,costs);break;
+    case'del':editing=null;{const cid=b.closest('[data-c]').dataset.c;removeFrom(()=>S.cats.find(c=>c.id===cid)?.items,id,x=>x.t,list);break}
+    case'delcat':removeFrom(()=>S.cats,b.closest('[data-c]').dataset.c,x=>x.name,list);break;
+    case'delplan':removeFrom(()=>S.plan,id,x=>x.t,plans);break;
+    case'delcost':removeFrom(()=>S.cost,id,x=>x.t,costs);break;
     case'undo':{const u=undo;$('#toast').hidden=true;if(u)u();break}
     case'save':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='danang-trip-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break}
     case'load':$('#file').click();break;
-    case'share':{const u=location.href.split('#')[0]+'#d='+enc(S),x=$('#shareurl');x.value=u;x.hidden=false;try{await navigator.clipboard.writeText(u);toast('공유 링크를 복사했어요')}catch(_){x.select();toast('아래 링크를 길게 눌러 복사하세요')}break}
-    case'accept':replaceAll(incoming,'공유받은 내용을 불러왔어요');/* falls through */
+    case'start':b.disabled=true;await start();b.disabled=false;break;
+    case'copy':{const x=$('#shareurl');try{await navigator.clipboard.writeText(x.value);toast('링크를 복사했어요')}catch(_){x.select();toast('위 링크를 길게 눌러 복사하세요')}break}
+    case'send':navigator.share({title:S.trip.title||'다낭 여행 준비',url:$('#shareurl').value}).catch(()=>{});break;
+    case'leave':{const old=room;leave();toast('이 기기에만 저장된 목록으로 돌아왔어요',()=>enter(old));break}
+    case'accept':if(room)leave();replaceAll(incoming,'공유받은 내용을 불러왔어요');/* falls through */
     case'reject':$('#incoming').hidden=true;history.replaceState(null,'',location.pathname+location.search);break;
   }});
-function hash(){if(!location.hash.startsWith('#d='))return;try{incoming=clean(dec(location.hash.slice(3)))}catch(e){incoming=null}if(incoming){tab('list');$('#incoming').hidden=false}else toast('공유 링크가 잘렸거나 올바르지 않아요.')}
+
+// ---- 함께 쓰기: 바뀐 항목만 서버에 보내고, 일행이 바꾼 항목을 받아 합친다 ----
+let pushT,busy=false,again=false,gone=false,stale=false,active=Date.now();
+const ROOM=/^[A-Za-z0-9_-]{22}$/, J=JSON.stringify;
+function flatten(st){
+  const m={},num=l=>{let o=0;l.forEach(x=>{if(x.o===undefined)x.o=o+1;o=Math.max(o,x.o)})};
+  for(const k of TK)if(st.trip[k])m['trip.'+k]=J(st.trip[k]);
+  if(st.rate)m.rate=J(st.rate);
+  num(st.cats);num(st.plan);num(st.cost);
+  st.cats.forEach(c=>{m['cat.'+c.id]=J({name:c.name,o:c.o});num(c.items);c.items.forEach(i=>m['item.'+i.id]=J({c:c.id,t:i.t,n:i.n,d:i.d,o:i.o}))});
+  st.plan.forEach(p=>m['plan.'+p.id]=J({date:p.date,time:p.time,t:p.t,n:p.n,o:p.o}));
+  st.cost.forEach(c=>m['cost.'+c.id]=J({t:c.t,amt:c.amt,cur:c.cur,o:c.o}));
+  return m;
+}
+function unflatten(m){
+  const g={trip:{},cats:[],item:[],plan:[],cost:[],rate:'',hide:S.hide};
+  for(const k in m){let v;try{v=JSON.parse(m[k])}catch(e){continue}
+    const[t,id]=k.split('.');if(t==='rate')g.rate=v;else if(t==='trip')g.trip[id]=v;else if(v&&typeof v==='object')(t==='cat'?g.cats:g[t])?.push({...v,id})}
+  const by=(a,b)=>(a.o-b.o)||(a.id<b.id?-1:1);
+  g.cats.sort(by);g.plan.sort(by);g.cost.sort(by);g.item.sort(by);
+  g.cats.forEach(c=>c.items=g.item.filter(i=>i.c===c.id));
+  return clean(g);
+}
+function diff(a,b){const set={},del=[];for(const k in b)if(a[k]!==b[k])set[k]=b[k];for(const k in a)if(!(k in b))del.push(k);return[set,del,Object.keys(set).length+del.length]}
+async function call(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch('/api/trip',{method:'POST',headers:{'content-type':'application/json'},body:J(body),signal:c.signal});if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
+function setLive(t){$('#live').hidden=!room;$('#live').textContent='함께 쓰는 중 · '+t}
+function shareUI(){$('#solo').hidden=!!room;$('#shared').hidden=!room;$('#live').hidden=!room;$('#send').hidden=!navigator.share;if(room)$('#shareurl').value=location.origin+location.pathname+'#t='+room}
+const typing=()=>editing||(document.activeElement?.closest('#cats')&&document.activeElement.type==='text'&&document.activeElement.value);
+function refresh(){head();if(typing())stale=true;else list();plans();costs();
+  document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=S.trip[e.dataset.k]||''});if($('#rate')!==document.activeElement)$('#rate').value=S.rate}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing())list()},400));
+async function sync(){
+  if(!room||gone)return;if(busy){again=true;return}
+  busy=true;clearTimeout(pushT);const id=room,cur=flatten(S),[set,del]=diff(base,cur);
+  try{
+    const d=await call({id,rev,set,del});
+    if(room!==id)return;
+    if(d.data){
+      const now=flatten(S),[s2,d2]=diff(cur,now),m={...d.data,...s2};d2.forEach(k=>delete m[k]);
+      base=d.data;rev=d.rev;
+      if(diff(now,m)[2]){S=unflatten(m);refresh()}
+    }
+    keep();setLive(diff(base,flatten(S))[2]?'저장 중':'저장됨');
+  }catch(e){
+    if(room!==id)return;
+    if(e.status===404){gone=true;setLive('목록을 찾을 수 없음');toast('이 링크의 목록을 찾을 수 없어요. 링크가 잘렸는지 확인해 주세요.')}
+    else if(e.status===413)setLive('항목이 너무 많아 저장 안 됨');
+    else setLive('연결 안 됨, 이 기기에 보관 중');
+  }finally{busy=false;if(again){again=false;clearTimeout(pushT);pushT=setTimeout(sync,300)}}
+}
+function enter(id){
+  const c=store.get(KEY+':'+id),st=c&&clean(c.S);
+  room=id;gone=false;editing=null;base=st&&c.base&&typeof c.base==='object'?c.base:{};rev=st&&Number.isFinite(c.rev)?c.rev:-1;
+  S=st||clean({cats:[]});store.set('danang-room',id);
+  history.replaceState(null,'','#t='+id);shareUI();setLive('불러오는 중');all();sync();
+}
+function leave(){room=null;gone=false;editing=null;base={};rev=-1;clearTimeout(pushT);store.del('danang-room');history.replaceState(null,'',location.pathname);S=local();shareUI();all()}
+async function start(){
+  const b=crypto.getRandomValues(new Uint8Array(16)),id=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  try{const sent=flatten(S),d=await call({id,rev:-1,set:sent,del:[],create:true});const cur=S;
+    store.set(KEY+':'+id,{S:cur,base:d.data,rev:d.rev});enter(id);toast('함께 쓰기를 시작했어요. 링크를 보내세요.')}
+  catch(e){toast(e.status===429?'오늘 만들 수 있는 목록 수를 넘었어요. 내일 다시 해 주세요.':'연결하지 못했어요. 잠시 후 다시 눌러 주세요.')}
+}
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{const idle=Date.now()-active>6e5;active=Date.now();if(idle)sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){active=Date.now();sync()}else if(room){keep();sync()}});
+addEventListener('online',sync);
+setInterval(()=>{if(!document.hidden&&Date.now()-active<6e5)sync()},5000);
+
+function hash(){const h=location.hash;
+  if(h.startsWith('#t=')){const id=h.slice(3);if(ROOM.test(id)){if(id!==room)enter(id)}else toast('함께 쓰기 링크가 잘렸어요. 링크를 다시 받아 주세요.');return}
+  if(!h.startsWith('#d='))return;try{incoming=clean(dec(h.slice(3)))}catch(e){incoming=null}if(incoming){tab('list');$('#incoming').hidden=false}else toast('공유 링크가 잘렸거나 올바르지 않아요.')}
 addEventListener('hashchange',hash);
-all();tab('list');hash();
+shareUI();all();tab('list');
+{const last=store.get('danang-room');if(!location.hash&&ROOM.test(last))enter(last);else hash()}
 </script>
 </body>
 </html>
