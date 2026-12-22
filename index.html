@@ -13,89 +13,86 @@
 @media(prefers-color-scheme:dark){:root{--sea:#07242e;--sea2:#0e3e4d;--bg:#0b171b;--card:#13242a;--ink:#e5f0f2;--mute:#9bb3ba;--line:#28424a;--accent:#6cc9de;--on:#07242e;--bad:#ff9d94;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.35 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--dragon);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--sea);color:#fff;padding-top:calc(24px + env(safe-area-inset-top))}
-h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0}
-.sub{margin:6px 0 0;color:#c2dbe2}
-.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:20px}
-.stat b{font-size:22px;font-weight:800;color:var(--dragon);font-variant-numeric:tabular-nums}
-.stat span{color:#c2dbe2;font-size:15px}
-.bridge{display:block;width:100%;height:auto;margin-top:4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px}
+header{background:var(--sea);color:#fff;padding-top:calc(8px + env(safe-area-inset-top))}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hrow>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow>:last-child{flex:none}
+h1{font-size:17px;line-height:1.3;font-weight:800;letter-spacing:-.02em;margin:0}
+.hrow b{font-size:14px;font-weight:800;color:var(--dragon);font-variant-numeric:tabular-nums}
+.sub{color:#c2dbe2;font-size:12px}
+.bridge{display:block;width:100%;height:auto;margin-top:3px}
 .bridge .fill{transition:stroke-dashoffset .5s ease}
 @media(prefers-reduced-motion:reduce){.bridge .fill{transition:none}}
-main.wrap{padding-top:10px}
+main.wrap{padding-top:6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.pad{padding:16px}
-h2{font-size:18px;font-weight:700;margin:0}
-.head{display:flex;align-items:center;gap:8px;padding:5px 8px 4px 16px}
+.pad{padding:12px}
+h2{font-size:15px;font-weight:700;margin:0}
+.head{display:flex;align-items:center;gap:8px;padding:3px 0 2px 12px}
 .head h2{flex:1}
-.count{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.count{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
 ul{list-style:none;margin:0;padding:0}
 .item{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
-.item label{flex:1;display:flex;gap:12px;padding:6px 0 6px 16px;min-width:0;cursor:pointer}
-.item input[type=checkbox]{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center}
+.item label{flex:1;display:flex;gap:9px;padding:5px 0 5px 12px;min-width:0;cursor:pointer}
+.item input[type=checkbox]{appearance:none;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--mute);border-radius:5px;display:grid;place-items:center}
 .item input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
-.item input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
-.item small{display:block;line-height:1.25;color:var(--mute);font-size:14px}
+.item input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid var(--on);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.item small{display:block;line-height:1.25;color:var(--mute);font-size:12px}
 .done .nm{color:var(--mute);text-decoration:line-through}
-.link{background:none;border:0;color:var(--accent);min-height:36px;padding:0 12px;font-size:15px;font-weight:600;white-space:nowrap}
+.link{background:none;border:0;color:var(--accent);min-height:28px;padding:0 12px;font-size:12px;font-weight:600;white-space:nowrap}
 .link.bad{color:var(--bad)}
-.add{display:flex;gap:8px;padding:8px 16px;border-top:1px solid var(--line)}
-.in{width:100%;min-width:0;min-height:42px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-textarea.in{min-height:96px;resize:vertical;display:block}
-.btn{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:700;white-space:nowrap}
+.add{display:flex;gap:8px;padding:6px 12px;border-top:1px solid var(--line)}
+.in{width:100%;min-width:0;min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea.in{min-height:72px;resize:vertical;display:block}
+.btn{min-height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:700;white-space:nowrap}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--accent)}
-.edit{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.edit{padding:8px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.tools{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}
 .field{display:block;margin-top:9px}
-.field>span,.lab{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.field>span,.lab{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.note{color:var(--mute);font-size:12px;margin:5px 0 0}
 .empty{padding:16px;border-top:1px solid var(--line);color:var(--mute)}
-.day{padding:8px 16px 2px;font-weight:700;border-top:1px solid var(--line)}
-.plan{display:flex;gap:12px;padding:2px 0 2px 16px;align-items:flex-start}
-.plan time{flex:none;width:50px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:7px}
-.plan div{flex:1;min-width:0;padding-top:7px}
-.plan small{display:block;color:var(--mute);font-size:14px}
-.cost{display:flex;align-items:center;border-top:1px solid var(--line);padding-left:16px}
+.day{padding:6px 12px 0;font-weight:700;border-top:1px solid var(--line)}
+.plan{display:flex;gap:8px;padding:0 0 2px 12px;align-items:flex-start}
+.plan time{flex:none;width:40px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:5px}
+.plan div{flex:1;min-width:0;padding-top:5px}
+.plan small{display:block;color:var(--mute);font-size:12px}
+.cost{display:flex;align-items:center;border-top:1px solid var(--line);padding-left:12px}
 .cost span{flex:1;min-width:0;padding:6px 0}
 .cost b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.total{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.total{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{min-height:58px;background:none;border:0;border-top:3px solid transparent;color:var(--mute);font-weight:600;font-size:15px}
+nav button{min-height:46px;background:none;border:0;border-top:3px solid transparent;color:var(--mute);font-weight:600;font-size:13px}
 nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
-.bar{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:688px;margin:auto;background:var(--sea2);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:9}
+.bar{position:fixed;left:16px;right:16px;bottom:calc(58px + env(safe-area-inset-bottom));max-width:688px;margin:auto;background:var(--sea2);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:9}
 .bar span{flex:1}
 .bar button{background:none;border:0;color:var(--dragon);font-weight:700;min-height:44px;padding:0 10px}
-.live{display:inline-block;margin:10px 0 0;padding:3px 10px;border-radius:99px;background:#ffffff1f;font-size:14px;font-weight:600}
 #incoming{border:2px solid var(--dragon)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1 id="title">다낭 여행 준비</h1>
-  <p class="sub" id="sub"></p>
-  <span class="live" id="live" role="status" hidden></span>
-  <div class="stat"><b id="pct"></b><span id="left"></span></div>
-  <svg class="bridge" viewBox="0 0 720 96" aria-hidden="true">
-    <path d="M0 78H720" stroke="#2b6b7e" stroke-width="5"/>
-    <path d="M90 78V52M180 78V40M270 78V64M360 78V40M450 78V64M540 78V40M630 78V52" stroke="#2b6b7e" stroke-width="3"/>
-    <path d="M12 70C60 70 80 18 150 18S230 78 290 62 350 18 410 18 490 78 545 60 600 14 650 16 690 26 706 22" fill="none" stroke="#2b6b7e" stroke-width="11" stroke-linecap="round"/>
-    <path class="fill" id="fill" pathLength="100" d="M12 70C60 70 80 18 150 18S230 78 290 62 350 18 410 18 490 78 545 60 600 14 650 16 690 26 706 22" fill="none" stroke="#ffc531" stroke-width="11" stroke-dasharray="100 200" stroke-dashoffset="100"/>
+  <div class="hrow"><h1 id="title">다낭 여행 준비</h1><b id="pct"></b></div>
+  <div class="hrow sub"><span id="sub"></span><span id="live" role="status"></span></div>
+  <svg class="bridge" viewBox="0 0 720 36" aria-hidden="true">
+    <path d="M0 33H720" stroke="#2b6b7e" stroke-width="3"/>
+    <path d="M12 27C60 27 80 6 150 6S230 30 290 24 350 6 410 6 490 30 545 23 600 4 650 5 690 9 706 8" fill="none" stroke="#2b6b7e" stroke-width="7" stroke-linecap="round"/>
+    <path class="fill" id="fill" pathLength="100" d="M12 27C60 27 80 6 150 6S230 30 290 24 350 6 410 6 490 30 545 23 600 4 650 5 690 9 706 8" fill="none" stroke="#ffc531" stroke-width="7" stroke-dasharray="100 200" stroke-dashoffset="100"/>
   </svg>
 </div></header>
 
 <main class="wrap">
   <section class="card pad" id="incoming" hidden>
-    <h2>공유받은 여행 데이터가 있어요</h2>
-    <p class="note">불러오면 이 기기에 저장된 내용이 바뀝니다.</p>
-    <div class="row" style="margin-top:12px"><button class="btn" data-a="accept">불러오기</button><button class="btn ghost" data-a="reject">무시</button></div>
+    <h2>이 기기에 따로 저장된 내용이 있어요</h2>
+    <p class="note" id="incount"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="accept">함께 쓰는 목록에 합치기</button><button class="btn ghost" data-a="reject">무시</button></div>
   </section>
 
   <section id="t-list">
@@ -117,23 +114,17 @@ nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
       <label class="field"><span>오는 편</span><input class="in" data-k="back" placeholder="편명, 출발·도착 시각"></label>
       <label class="field"><span>숙소 이름과 주소</span><input class="in" data-k="hotel" placeholder="입국신고 때도 필요해요"></label>
       <label class="field"><span>메모</span><textarea class="in" data-k="memo" placeholder="예약 내용, 가고 싶은 식당 등"></textarea></label>
-      <p class="note">입력하면 바로 저장됩니다. 여권번호나 카드번호는 적지 마세요.</p>
+      <p class="note">입력하면 바로 저장되고 모두에게 보입니다. 여권번호나 카드번호는 적지 마세요.</p>
     </div>
     <div class="card pad">
       <h2>함께 쓰기</h2>
-      <div id="solo">
-        <p class="note">지금은 이 기기에만 저장됩니다. 함께 쓰기를 시작하면 데이터베이스에 저장되고, 링크를 받은 사람과 같은 목록을 함께 고칠 수 있어요.</p>
-        <button class="btn" data-a="start" style="margin-top:12px">함께 쓰기 시작</button>
-      </div>
-      <div id="shared" hidden>
-        <p class="note">이 링크를 아는 사람은 누구나 보고 고칠 수 있어요. 일행에게만 보내세요.</p>
-        <input class="in" id="shareurl" aria-label="함께 쓰기 링크" readonly style="margin-top:12px">
-        <div class="row" style="margin-top:8px"><button class="btn" data-a="copy">링크 복사</button><button class="btn ghost" data-a="send" id="send">링크 보내기</button><button class="link" data-a="leave">이 기기에서 나가기</button></div>
-      </div>
+      <p class="note">이 주소를 여는 사람은 모두 같은 목록을 보고 고칠 수 있어요. 일행에게만 알려 주세요.</p>
+      <input class="in" id="shareurl" aria-label="사이트 주소" readonly style="margin-top:12px">
+      <div class="row" style="margin-top:8px"><button class="btn" data-a="copy">주소 복사</button><button class="btn ghost" data-a="send" id="send">주소 보내기</button></div>
     </div>
     <div class="card pad">
       <h2>백업</h2>
-      <p class="note">지금 내용을 파일로 저장하거나, 저장한 파일로 되돌립니다.</p>
+      <p class="note">지금 내용을 파일로 저장하거나, 저장한 파일로 되돌립니다. 되돌리면 모두의 목록이 바뀌어요.</p>
       <div class="row" style="margin-top:12px"><button class="btn ghost" data-a="save">백업 저장</button><button class="btn ghost" data-a="load">백업 불러오기</button></div>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
@@ -191,7 +182,7 @@ const SEED=[
  ['전자기기',[['휴대폰 충전기'],['보조배터리','1인 2개까지 · 기내 휴대만 · 기내 충전과 사용 금지'],['멀티탭·어댑터'],['이어폰'],['방수팩']]],
  ['기타',[['휴대용 티슈·물티슈'],['지퍼백·비닐봉투'],['작은 가방','시내용'],['목베개'],['전자담배는 두고 가기','베트남 반입·사용 금지']]]
 ];
-const fresh=()=>({v:1,trip:{},rate:'',hide:false,plan:[],cost:[],cats:SEED.map(([name,l])=>({id:uid(),name,items:l.map(([t,n])=>({id:uid(),t,n:n||'',d:false}))}))});
+const fresh=()=>({v:1,trip:{},rate:'',hide:false,plan:[],cost:[],cats:SEED.map(([name,l],a)=>({id:'s'+a,name,items:l.map(([t,n],b)=>({id:'s'+a+'x'+b,t,n:n||'',d:false}))}))});
 // 저장된 값이나 공유 링크를 안전한 형태로 정리
 const TK=['title','start','end','people','out','back','hotel','memo'];
 function clean(o){
@@ -205,20 +196,21 @@ function clean(o){
     cost:a(o.cost).map(c=>({id:id(c.id),o:ord(c.o),t:s(c.t),amt:Number(c.amt)||0,cur:c.cur==='VND'?'VND':'KRW'}))};
 }
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const local=()=>clean(store.get(KEY))||fresh();
-let S=local(),room=null,base={},rev=-1;
+const MAIN='danang-main-0000000000';
+let S=clean({cats:[]}),room=MAIN,base={},rev=-1;
 let editing=null,undo=null,timer,incoming=null;
-function keep(){return room?store.set(KEY+':'+room,{S,base,rev}):store.set(KEY,S)}
-function save(){const ok=keep();if(room){setLive('저장 중');clearTimeout(pushT);pushT=setTimeout(sync,500)}else if(!ok)toast('이 브라우저에서는 저장할 수 없어요. 백업을 저장해 두세요.')}
+function keep(){return store.set(KEY+':'+room,{S,base,rev})}
+// iOS는 16px보다 작은 입력칸을 누르면 화면을 확대하므로 막는다 (손가락 확대는 그대로 됨)
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('meta[name=viewport]').content+=', maximum-scale=1';
+function save(){keep();setLive('저장 중');clearTimeout(pushT);pushT=setTimeout(sync,500)}
 function toast(m,u){undo=u||null;$('#toast span').textContent=m;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,u?6000:3500)}
 const dstr=d=>{const[y,m,x]=d.split('-').map(Number);const t=new Date(y,m-1,x);return isNaN(t)?'날짜 없음':`${m}월 ${x}일 (${'일월화수목금토'[t.getDay()]})`};
 function head(){
   const all=S.cats.flatMap(c=>c.items),d=all.filter(i=>i.d).length,p=all.length?d/all.length*100:0;
   $('#title').textContent=S.trip.title||'다낭 여행 준비';
   $('#pct').textContent=`${d} / ${all.length} 완료`;
-  $('#left').textContent=!all.length?'':d===all.length?'준비 끝! 잘 다녀오세요':`${all.length-d}개 남음`;
   const f=$('#fill');f.style.strokeDashoffset=100-p;f.style.strokeLinecap=p?'round':'butt';f.style.visibility=p?'visible':'hidden';
-  let t='여행 정보에서 출발일을 입력하면 D-day가 나와요';
+  let t='여행 정보에 출발일을 넣어 주세요';
   if(S.trip.start){const[y,m,x]=S.trip.start.split('-').map(Number),n=new Date();
     const k=Math.round((Date.UTC(y,m-1,x)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
     t=(k>0?`D-${k}`:k===0?'오늘 출발':'출발 후 '+-k+'일')+' · '+dstr(S.trip.start)+(S.trip.end?' ~ '+dstr(S.trip.end):'')}
@@ -282,16 +274,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     case'undo':{const u=undo;$('#toast').hidden=true;if(u)u();break}
     case'save':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='danang-trip-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break}
     case'load':$('#file').click();break;
-    case'start':b.disabled=true;await start();b.disabled=false;break;
     case'copy':{const x=$('#shareurl');try{await navigator.clipboard.writeText(x.value);toast('링크를 복사했어요')}catch(_){x.select();toast('위 링크를 길게 눌러 복사하세요')}break}
     case'send':navigator.share({title:S.trip.title||'다낭 여행 준비',url:$('#shareurl').value}).catch(()=>{});break;
-    case'leave':{const old=room;leave();toast('이 기기에만 저장된 목록으로 돌아왔어요',()=>enter(old));break}
-    case'accept':if(room)leave();replaceAll(incoming,'공유받은 내용을 불러왔어요');/* falls through */
-    case'reject':$('#incoming').hidden=true;history.replaceState(null,'',location.pathname+location.search);break;
+    case'accept':{const old=clean(JSON.parse(J(S)));merge(S,incoming);save();all();toast('함께 쓰는 목록에 합쳤어요',()=>{S=old;save();all()})}/* falls through */
+    case'reject':$('#incoming').hidden=true;incoming=null;store.set('danang-moved',1);history.replaceState(null,'',location.pathname);break;
   }});
 
 // ---- 함께 쓰기: 바뀐 항목만 서버에 보내고, 일행이 바꾼 항목을 받아 합친다 ----
-let pushT,busy=false,again=false,gone=false,stale=false,active=Date.now();
+let pushT,busy=false,again=false,stale=false,active=Date.now();
 const ROOM=/^[A-Za-z0-9_-]{22}$/, J=JSON.stringify;
 function flatten(st){
   const m={},num=l=>{let o=0;l.forEach(x=>{if(x.o===undefined)x.o=o+1;o=Math.max(o,x.o)})};
@@ -315,55 +305,61 @@ function unflatten(m){
 function diff(a,b){const set={},del=[];for(const k in b)if(a[k]!==b[k])set[k]=b[k];for(const k in a)if(!(k in b))del.push(k);return[set,del,Object.keys(set).length+del.length]}
 async function call(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
   try{const r=await fetch('/api/trip',{method:'POST',headers:{'content-type':'application/json'},body:J(body),signal:c.signal});if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
-function setLive(t){$('#live').hidden=!room;$('#live').textContent='함께 쓰는 중 · '+t}
-function shareUI(){$('#solo').hidden=!!room;$('#shared').hidden=!room;$('#live').hidden=!room;$('#send').hidden=!navigator.share;if(room)$('#shareurl').value=location.origin+location.pathname+'#t='+room}
+function setLive(t){$('#live').textContent=t.length>4?t:'함께 쓰는 중 · '+t}
 const typing=()=>editing||(document.activeElement?.closest('#cats')&&document.activeElement.type==='text'&&document.activeElement.value);
 function refresh(){head();if(typing())stale=true;else list();plans();costs();
   document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=S.trip[e.dataset.k]||''});if($('#rate')!==document.activeElement)$('#rate').value=S.rate}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing())list()},400));
 async function sync(){
-  if(!room||gone)return;if(busy){again=true;return}
+  if(busy){again=true;return}
   busy=true;clearTimeout(pushT);const id=room,cur=flatten(S),[set,del]=diff(base,cur);
   try{
     const d=await call({id,rev,set,del});
-    if(room!==id)return;
     if(d.data){
       const now=flatten(S),[s2,d2]=diff(cur,now),m={...d.data,...s2};d2.forEach(k=>delete m[k]);
       base=d.data;rev=d.rev;
       if(diff(now,m)[2]){S=unflatten(m);refresh()}
     }
-    keep();setLive(diff(base,flatten(S))[2]?'저장 중':'저장됨');
+    keep();setLive(diff(base,flatten(S))[2]?'저장 중':'저장됨');if(!checked){checked=true;legacy()}
   }catch(e){
-    if(room!==id)return;
-    if(e.status===404){gone=true;setLive('목록을 찾을 수 없음');toast('이 링크의 목록을 찾을 수 없어요. 링크가 잘렸는지 확인해 주세요.')}
+    if(e.status===404){again=true;await call({id,rev:-1,set:flatten(fresh()),del:[],create:true}).catch(()=>{again=false;setLive('오프라인, 기기에 보관 중')})}
     else if(e.status===413)setLive('항목이 너무 많아 저장 안 됨');
-    else setLive('연결 안 됨, 이 기기에 보관 중');
+    else setLive('오프라인, 기기에 보관 중');
   }finally{busy=false;if(again){again=false;clearTimeout(pushT);pushT=setTimeout(sync,300)}}
 }
-function enter(id){
-  const c=store.get(KEY+':'+id),st=c&&clean(c.S);
-  room=id;gone=false;editing=null;base=st&&c.base&&typeof c.base==='object'?c.base:{};rev=st&&Number.isFinite(c.rev)?c.rev:-1;
-  S=st||clean({cats:[]});store.set('danang-room',id);
-  history.replaceState(null,'','#t='+id);shareUI();setLive('불러오는 중');all();sync();
+// 예전 방식(기기별 저장, 개별 링크)에 남은 내용을 공용 목록에 합친다
+let checked=false;
+function merge(to,src){
+  let n=0;const def={};SEED.forEach(([c,l])=>l.forEach(([t,x])=>def[t]=x||''));
+  for(const k of TK)if(src.trip[k]&&!to.trip[k]){to.trip[k]=src.trip[k];n++}
+  if(src.rate&&!to.rate){to.rate=src.rate;n++}
+  for(const c of src.cats){let x=to.cats.find(y=>y.name===c.name);
+    for(const i of c.items){const y=x?.items.find(z=>z.t===i.t);
+      if(y){let ch=0;if(i.d&&!y.d){y.d=true;ch=1}if(i.n&&i.n!==y.n&&i.n!==def[i.t]){y.n=i.n;ch=1}n+=ch}
+      else if(i.d||!(i.t in def)){if(!x)to.cats.push(x={id:uid(),name:c.name,items:[]});x.items.push({id:uid(),t:i.t,n:i.n,d:i.d});n++}}}
+  for(const p of src.plan)if(!to.plan.some(q=>q.date===p.date&&q.time===p.time&&q.t===p.t)){to.plan.push({...p,id:uid(),o:undefined});n++}
+  for(const p of src.cost)if(!to.cost.some(q=>q.t===p.t&&q.amt===p.amt&&q.cur===p.cur)){to.cost.push({...p,id:uid(),o:undefined});n++}
+  return n;
 }
-function leave(){room=null;gone=false;editing=null;base={};rev=-1;clearTimeout(pushT);store.del('danang-room');history.replaceState(null,'',location.pathname);S=local();shareUI();all()}
-async function start(){
-  const b=crypto.getRandomValues(new Uint8Array(16)),id=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  try{const sent=flatten(S),d=await call({id,rev:-1,set:sent,del:[],create:true});const cur=S;
-    store.set(KEY+':'+id,{S:cur,base:d.data,rev:d.rev});enter(id);toast('함께 쓰기를 시작했어요. 링크를 보내세요.')}
-  catch(e){toast(e.status===429?'오늘 만들 수 있는 목록 수를 넘었어요. 내일 다시 해 주세요.':'연결하지 못했어요. 잠시 후 다시 눌러 주세요.')}
+async function legacy(){
+  const h=location.hash,link=h.startsWith('#t=')?h.slice(3):null;let src=null;
+  if(h.startsWith('#d='))try{src=clean(dec(h.slice(3)))}catch(e){toast('공유 링크가 잘렸거나 올바르지 않아요.')}
+  else{const old=link||(store.get('danang-moved')?null:store.get('danang-room'));
+    if(ROOM.test(old)&&old!==MAIN)try{src=unflatten((await call({id:old,rev:-1})).data)}catch(e){src=clean(store.get(KEY+':'+old)?.S)}
+    if(!src&&!store.get('danang-moved'))src=clean(store.get(KEY))}
+  const n=src?merge(clean(JSON.parse(J(S))),src):0;
+  if(!n){if(h)history.replaceState(null,'',location.pathname);return}
+  incoming=src;$('#incount').textContent=`함께 쓰는 목록에 없는 내용이 ${n}개 있어요. 합치면 모두에게 보입니다.`;tab('list');$('#incoming').hidden=false;
 }
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{const idle=Date.now()-active>6e5;active=Date.now();if(idle)sync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){active=Date.now();sync()}else if(room){keep();sync()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){active=Date.now();sync()}else{keep();sync()}});
 addEventListener('online',sync);
 setInterval(()=>{if(!document.hidden&&Date.now()-active<6e5)sync()},5000);
 
-function hash(){const h=location.hash;
-  if(h.startsWith('#t=')){const id=h.slice(3);if(ROOM.test(id)){if(id!==room)enter(id)}else toast('함께 쓰기 링크가 잘렸어요. 링크를 다시 받아 주세요.');return}
-  if(!h.startsWith('#d='))return;try{incoming=clean(dec(h.slice(3)))}catch(e){incoming=null}if(incoming){tab('list');$('#incoming').hidden=false}else toast('공유 링크가 잘렸거나 올바르지 않아요.')}
-addEventListener('hashchange',hash);
-shareUI();all();tab('list');
-{const last=store.get('danang-room');if(!location.hash&&ROOM.test(last))enter(last);else hash()}
+addEventListener('hashchange',()=>{checked=false;sync()});
+{const c=store.get(KEY+':'+MAIN),st=c&&clean(c.S);if(st&&c.base&&Number.isFinite(c.rev)){S=st;base=c.base;rev=c.rev}}
+$('#shareurl').value=location.origin+location.pathname;$('#send').hidden=!navigator.share;
+setLive('불러오는 중');all();tab('list');sync();
 </script>
 </body>
 </html>

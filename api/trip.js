@@ -5,7 +5,8 @@ pool.on('error', () => {});
 
 const ID = /^[A-Za-z0-9_-]{22}$/;
 const FIELD = /^(rate|trip\.[a-z]{1,10}|(cat|item|plan|cost)\.[a-z0-9]{1,20})$/;
-const MAX_VALUE = 12000, MAX_FIELDS = 2000, MAX_NEW_PER_DAY = 200;
+const MAX_VALUE = 12000, MAX_FIELDS = 2000;
+const MAIN = 'danang-main-0000000000'; // 사이트 주소로 들어온 모두가 함께 쓰는 목록
 
 let ready;
 const setup = () => (ready ||= pool.query(`
@@ -32,8 +33,7 @@ module.exports = async (req, res) => {
     db = await pool.connect();
     await db.query('begin');
     if (b.create === true) {
-      const { rows } = await db.query("select count(*)::int n from trips where created > now() - interval '1 day'");
-      if (rows[0].n >= MAX_NEW_PER_DAY) throw new Bad(429, 'limit');
+      if (b.id !== MAIN) throw new Bad(403, 'create');
       await db.query('insert into trips(id) values($1) on conflict do nothing', [b.id]);
     }
     let rev;
